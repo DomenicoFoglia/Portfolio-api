@@ -35,6 +35,25 @@ class GreetingController extends Controller
             return response()->json(['ok' => true], 200);
         }
 
+        // Sanitizzazione: rimuove tag HTML e trima
+        $cleanName = strip_tags(trim($validated['name']));
+        $cleanMessage = strip_tags(trim($validated['message']));
+
+        // Blocca messaggi con troppi link (spam tipico)
+        $urlCount = preg_match_all('/https?:\/\//i', $cleanMessage);
+        if ($urlCount > 2) {
+            return response()->json([
+                'error' => 'Il messaggio contiene troppi link.',
+            ], 422);
+        }
+
+        // Blocca messaggi troppo corti dopo il trim (spam bot spesso invia stringhe di 1-2 char)
+        if (mb_strlen($cleanName) < 2 || mb_strlen($cleanMessage) < 3) {
+            return response()->json([
+                'error' => 'Nome o messaggio troppo corti.',
+            ], 422);
+        }
+
         $hash = $this->visitorHash($request);
 
         $recent = Greeting::where('visitor_hash', $hash)
@@ -48,15 +67,15 @@ class GreetingController extends Controller
         }
 
         $greeting = Greeting::create([
-            'name' => $validated['name'],
-            'message' => $validated['message'],
+            'name' => $cleanName,
+            'message' => $cleanMessage,
             'visitor_hash' => $hash,
         ]);
 
         return response()->json([
             'id' => $greeting->id,
-            'name' => $greeting->name,
-            'message' => $greeting->message,
+            'name' => $cleanName,
+            'message' => $cleanMessage,
             'created_at' => $greeting->created_at,
         ], 201);
     }
