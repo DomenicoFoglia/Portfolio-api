@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 
 class ProjectLikeController extends Controller
 {
-    private array $allowedProjects = ['mirivo', 'carrermode', 'sedh', 'ricettai', 'giftchaos'];
+    private array $allowedProjects = ['mirivo', 'az900', 'carrermode', 'sedh', 'ricettai'];
 
     public function index(): JsonResponse
     {
